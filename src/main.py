@@ -2,9 +2,6 @@ import time
 from src.constants import SORT_FUNCS, FIB_AND_FACT_FUNCS, TEST_CASES_FUNCS, STACK_ACTIONS
 from src.stack_struct import Stack
 
-"""ддобавить задачку на стек и сортировки и загрузку бенмарков в json
-    """
-
 
 def main() -> None:
     """

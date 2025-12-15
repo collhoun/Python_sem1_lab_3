@@ -54,27 +54,38 @@ def measure_time_decor(func: Callable):
     Returns:
         _type_: _description_
     """
+    setattr(measure_time_decor, 'active', False)
+
     @wraps(func)
     def wrapper(*args, **kwargs):
-        json_filename = './sorts_report.json'
-        start_time = time.perf_counter()
-        sorted_lst = func(*args, **kwargs)
-        end_time = time.perf_counter()
-        d_time = end_time - start_time
+        if measure_time_decor.active:
+            return func(*args, **kwargs)
+
+        measure_time_decor.active = True
         try:
-            with open(json_filename, 'r', encoding='utf-8') as file:
-                data = json.load(file)
-                if len(data) > 100:
-                    data = []
-        except FileNotFoundError:
-            data = []
+            json_filename = './sorts_report.json'
+            start_time = time.perf_counter()
+            sorted_lst = func(*args, **kwargs)
+            end_time = time.perf_counter()
+            d_time = end_time - start_time
 
-        result = {'sort_algo': func.__name__,
-                  'array_len': len(args[0]),
-                  'sorting_time': d_time}
-        data.append(result)
+            try:
+                with open(json_filename, 'r', encoding='utf-8') as file:
+                    data = json.load(file)
+                    if len(data) > 100:
+                        data = []
+            except FileNotFoundError:
+                data = []
 
-        with open(json_filename, 'w', encoding='utf-8') as file:
-            json.dump(data, file, indent=4)
-        return sorted_lst
+            result = {'sort_algo': func.__name__,
+                      'array_len': len(args[0]),
+                      'sorting_time': d_time}
+            data.append(result)
+
+            with open(json_filename, 'w', encoding='utf-8') as file:
+                json.dump(data, file, indent=4)
+
+            return sorted_lst
+        finally:
+            measure_time_decor.active = False
     return wrapper
